@@ -1,0 +1,40 @@
+# cgn64 – VPS-Seite (Empfänger)
+# Kopieren nach .env (cp einstellungen.beispiel .env) und Werte eintragen. Die .env niemals veröffentlichen.
+# Leere bzw. auskommentierte Werte = Vorgabe aus compose.yaml.
+
+# --- Pflicht ---------------------------------------------------------------
+# Gemeinsames Geheimnis – IDENTISCH mit der Homelab-Seite, mindestens 20 Zeichen.
+# Erzeugen z. B. mit:  openssl rand -hex 32   (weitere Wege: README, „Geheimnis erzeugen“)
+TUNNEL_SECRET=
+
+# --- Tunnel (auf beiden Seiten gleich) --------------------------------------
+# UDP-Port des Tunnels (in der Firewall des VPS freigeben)
+CGN64_PORT=55820
+# Tunnelnetz, die ersten drei Zahlen (VPS bekommt .1, Homelab .2)
+TUNNEL_NET=10.13.37
+# Name des Tunnel-Interfaces
+#CGN64_INTERFACE=cgn64
+
+# --- Heimnetz ---------------------------------------------------------------
+# Heimnetz hinter dem Tunnel (steht beim Start der Homelab-Seite im Log)
+LAN_SUBNET=192.168.178.0/24
+
+# --- Internet-Seite ---------------------------------------------------------
+# Internet-Interface des VPS – leer = automatisch erkennen
+#WAN_IF=
+
+# --- Portweiterleitung VPS -> Homelab (optional) ----------------------------
+# Ports, die der VPS direkt ins Homelab weiterleitet, z. B. 80,443  ("-" = aus,
+# z. B. wenn ein Reverse-Proxy auf dem VPS die Ports übernimmt). TCP 22 wird nie weitergeleitet.
+#FORWARD_TCP_PORTS=-
+#FORWARD_UDP_PORTS=-
+# true = Ports auch dann weiterleiten, wenn sie auf dem VPS schon belegt sind
+#FORCE_PORTS=false
+
+# --- Verbindung -------------------------------------------------------------
+# Selbstheilung: Neustart nach so vielen Sekunden ohne Handshake (0 = aus, am VPS meist nicht nötig)
+#HEAL_AFTER=0
+
+# --- Ablage -----------------------------------------------------------------
+# Ordner für Paket-Cache und Status (absolut)
+#CGN64_DATA=/docker/cgn64

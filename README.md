@@ -37,11 +37,11 @@ auf dem VPS ist der UDP-Port (`CGN64_PORT`, Standard 55820) in der Firewall frei
    ```bash
    openssl rand -hex 32
    ```
-2. **VPS (Empfänger):** `vps/.env.beispiel` nach `vps/.env` kopieren, `TUNNEL_SECRET` und `LAN_SUBNET` eintragen, starten:
+2. **VPS (Empfänger):** `vps/einstellungen.beispiel` nach `vps/.env` kopieren, `TUNNEL_SECRET` und `LAN_SUBNET` eintragen, starten:
    ```bash
    cd vps && docker compose up -d && docker logs -f cgn64-vps
    ```
-3. **Homelab (Sender):** `home/.env.beispiel` nach `home/.env` kopieren, dasselbe `TUNNEL_SECRET` und `VPS_ENDPOINT`
+3. **Homelab (Sender):** `home/einstellungen.beispiel` nach `home/.env` kopieren, dasselbe `TUNNEL_SECRET` und `VPS_ENDPOINT`
    (IP oder DNS-Name des VPS) eintragen, starten:
    ```bash
    cd home && docker compose up -d && docker logs -f cgn64-home
@@ -77,8 +77,8 @@ Einstellungsdateien mit demselben Geheimnis – ohne dass es auf dem Bildschirm 
 
 ```bash
 S=$(openssl rand -hex 32)
-cp vps/.env.beispiel  vps/.env  && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" vps/.env
-cp home/.env.beispiel home/.env && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" home/.env
+cp vps/einstellungen.beispiel  vps/.env  && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" vps/.env
+cp home/einstellungen.beispiel home/.env && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" home/.env
 unset S
 chmod 600 vps/.env home/.env
 ```
@@ -104,6 +104,11 @@ Neues Geheimnis erzeugen, auf **beiden** Seiten eintragen und beide Container ne
 
 ## Einstellungen
 
+**Alle Einstellungen stehen in der `.env`** der jeweiligen Seite – die `compose.yaml` muss nicht angepasst werden.
+Die Vorlagen `home/einstellungen.beispiel` und `vps/einstellungen.beispiel` enthalten jede Einstellung mit
+Erklärung; nicht gesetzte Werte nehmen die Vorgabe aus der `compose.yaml`. Fest ist nur `ROLE`
+(welche Seite die Datei ist).
+
 | Variable | Seite | Bedeutung |
 |---|---|---|
 | `TUNNEL_SECRET` | beide | gemeinsames Geheimnis (≥ 20 Zeichen), muss identisch sein |
@@ -117,6 +122,8 @@ Neues Geheimnis erzeugen, auf **beiden** Seiten eintragen und beide Container ne
 | `KEEPALIVE` | Homelab | Sekunden zwischen Keepalives (Standard 5) |
 | `HEAL_AFTER` | beide | Sekunden ohne Handshake bis zum Neustart, `0` = aus |
 | `WAN_IF` | VPS | Internet-Interface des VPS, leer = automatisch |
+| `CGN64_INTERFACE` | beide | Name des Tunnel-Interfaces (Standard `cgn64`) |
+| `CGN64_DATA` | beide | Ordner für Paket-Cache (und am VPS den Status) – Homelab: `.`, VPS: `/docker/cgn64` |
 
 TCP-Port 22 und der Tunnel-Port selbst werden nie weitergeleitet.
 

@@ -10,29 +10,31 @@ services:
       - SYS_MODULE
     volumes:
       - /lib/modules:/lib/modules:ro
-      - ./apk-cache:/var/cache/apk
+      - ${CGN64_DATA:-.}/apk-cache:/var/cache/apk
     restart: unless-stopped
     stop_grace_period: 20s
     healthcheck:
       test:
         - CMD-SHELL
         - >-
-          h=$$(wg show cgn64 latest-handshakes | awk '{print $$2}'); [ -n "$$h" ] && [ "$$h" -gt 0 ] && [ $$(( $$(date +%s) - h )) -lt 180 ]
+          h=$$(wg show $${CGN64_INTERFACE:-cgn64} latest-handshakes | awk '{print $$2}'); [ -n "$$h" ] && [ "$$h" -gt 0 ] && [ $$(( $$(date +%s) - h )) -lt 180 ]
       interval: 60s
       timeout: 5s
       start_period: 90s
     environment:
-      ROLE: "homelab"
+      # Alle Werte kommen aus der .env (Vorlage: einstellungen.beispiel); rechts steht jeweils die Vorgabe.
+      ROLE: "homelab"   # fest: diese Datei ist die Homelab-Seite (Sender)
       TUNNEL_SECRET: "${TUNNEL_SECRET:?TUNNEL_SECRET fehlt in .env}"
       VPS_ENDPOINT: "${VPS_ENDPOINT:?VPS_ENDPOINT fehlt in .env}"
-      KEEPALIVE: "5"   # Sekunden zwischen Keepalives an den VPS
-      HEAL_AFTER: "300"   # Sekunden ohne Handshake bis Neustart, 0 = aus
-      TARGET_HOST: "-"   # "-" = dieser Host, sonst LAN-IP für die weitergeleiteten Ports
-      FORWARD_TCP_PORTS: "-"   # nur mit TARGET_HOST relevant
-      FORWARD_UDP_PORTS: "-"
-      LAN_SUBNET: "${LAN_SUBNET:-}"   # leer = automatisch
       CGN64_PORT: "${CGN64_PORT:-55820}"
       TUNNEL_NET: "${TUNNEL_NET:-10.13.37}"
+      LAN_SUBNET: "${LAN_SUBNET:-}"
+      KEEPALIVE: "${KEEPALIVE:-5}"
+      HEAL_AFTER: "${HEAL_AFTER:-300}"
+      TARGET_HOST: "${TARGET_HOST:--}"
+      FORWARD_TCP_PORTS: "${FORWARD_TCP_PORTS:--}"
+      FORWARD_UDP_PORTS: "${FORWARD_UDP_PORTS:--}"
+      CGN64_INTERFACE: "${CGN64_INTERFACE:-cgn64}"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

@@ -10,29 +10,31 @@ services:
       - SYS_MODULE
     volumes:
       - /lib/modules:/lib/modules:ro
-      - /docker/cgn64/apk-cache:/var/cache/apk
-      - /docker/cgn64/data:/data
+      - ${CGN64_DATA:-/docker/cgn64}/apk-cache:/var/cache/apk
+      - ${CGN64_DATA:-/docker/cgn64}/data:/data
     restart: unless-stopped
     stop_grace_period: 20s
     healthcheck:
       test:
         - CMD-SHELL
         - >-
-          h=$$(wg show cgn64 latest-handshakes | awk '{print $$2}'); [ -n "$$h" ] && [ "$$h" -gt 0 ] && [ $$(( $$(date +%s) - h )) -lt 180 ]
+          h=$$(wg show $${CGN64_INTERFACE:-cgn64} latest-handshakes | awk '{print $$2}'); [ -n "$$h" ] && [ "$$h" -gt 0 ] && [ $$(( $$(date +%s) - h )) -lt 180 ]
       interval: 60s
       timeout: 5s
       start_period: 90s
     environment:
-      ROLE: "vps"
+      # Alle Werte kommen aus der .env (Vorlage: einstellungen.beispiel); rechts steht jeweils die Vorgabe.
+      ROLE: "vps"   # fest: diese Datei ist die VPS-Seite (Empfänger)
       TUNNEL_SECRET: "${TUNNEL_SECRET:?TUNNEL_SECRET fehlt in .env}"
-      LAN_SUBNET: "${LAN_SUBNET:-192.168.178.0/24}"
-      FORWARD_TCP_PORTS: "-"   # "-" = aus (z. B. wenn ein Reverse-Proxy auf dem VPS die Ports übernimmt). Nur für direkte Portweiterleitung VPS -> Homelab
-      FORWARD_UDP_PORTS: "-"
-      FORCE_PORTS: "false"   # true = belegte Ports trotzdem übernehmen
-      HEAL_AFTER: "0"   # Sekunden ohne Handshake bis Neustart, 0 = aus (am VPS nicht nötig)
       CGN64_PORT: "${CGN64_PORT:-55820}"
       TUNNEL_NET: "${TUNNEL_NET:-10.13.37}"
-      WAN_IF: ""   # leer = automatisch
+      LAN_SUBNET: "${LAN_SUBNET:-192.168.178.0/24}"
+      FORWARD_TCP_PORTS: "${FORWARD_TCP_PORTS:--}"
+      FORWARD_UDP_PORTS: "${FORWARD_UDP_PORTS:--}"
+      FORCE_PORTS: "${FORCE_PORTS:-false}"
+      HEAL_AFTER: "${HEAL_AFTER:-0}"
+      WAN_IF: "${WAN_IF:-}"
+      CGN64_INTERFACE: "${CGN64_INTERFACE:-cgn64}"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
