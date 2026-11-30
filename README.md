@@ -33,9 +33,9 @@ darüber aus dem Internet erreichbar.
 **Voraussetzungen:** Docker auf beiden Seiten, ein Linux-Kernel mit WireGuard (Standard seit 5.6),
 auf dem VPS ist der UDP-Port (`CGN64_PORT`, Standard 55820) in der Firewall freigegeben.
 
-1. Ein gemeinsames Geheimnis erzeugen:
+1. Ein gemeinsames Geheimnis erzeugen – siehe [Geheimnis erzeugen](#geheimnis-tunnel_secret-erzeugen), z. B.:
    ```bash
-   openssl rand -base64 32
+   openssl rand -hex 32
    ```
 2. **VPS (Empfänger):** `vps/.env.beispiel` nach `vps/.env` kopieren, `TUNNEL_SECRET` und `LAN_SUBNET` eintragen, starten:
    ```bash
@@ -51,6 +51,56 @@ auf dem VPS ist der UDP-Port (`CGN64_PORT`, Standard 55820) in der Firewall frei
 
 Auf dem Homelab-Host muss IP-Forwarding aktiv sein, wenn der VPS auch andere Geräte im LAN erreichen soll
 (`sysctl -w net.ipv4.ip_forward=1`) – das Skript warnt, falls nicht.
+
+## Geheimnis (TUNNEL_SECRET) erzeugen
+
+cgn64 braucht nur **ein einziges Geheimnis**: `TUNNEL_SECRET`. Daraus leiten beide Seiten ihre
+WireGuard-Schlüssel selbst ab – es müssen **keine Schlüsselpaare erzeugt oder ausgetauscht** werden.
+Wichtig ist nur: **auf beiden Seiten exakt derselbe Wert**, mindestens 20 Zeichen, zufällig.
+
+Empfohlen sind 32 Zufallsbytes als Hex-Zeichenkette (64 Zeichen, nur `0-9a-f` – keine Sonderzeichen,
+die in der Einstellungsdatei stören könnten). Einen der folgenden Befehle **einmal** ausführen:
+
+| System | Befehl |
+|---|---|
+| Linux / macOS (OpenSSL) | `openssl rand -hex 32` |
+| Linux ohne OpenSSL | `head -c 32 /dev/urandom \| od -An -tx1 \| tr -d ' \n'; echo` |
+| mit Docker (überall) | `docker run --rm alpine sh -c "head -c 32 /dev/urandom \| od -An -tx1 \| tr -d ' \n'; echo"` |
+| Python 3 | `python3 -c "import secrets; print(secrets.token_hex(32))"` |
+| Windows PowerShell 7 | `[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLower()` |
+| Windows PowerShell 5.1 | `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b \| % { $_.ToString('x2') }) -join ''` |
+
+### Direkt eintragen (Linux)
+
+Liegen beide Seiten im selben Verzeichnis (z. B. zum Vorbereiten), erzeugt das in einem Schritt beide
+Einstellungsdateien mit demselben Geheimnis – ohne dass es auf dem Bildschirm erscheint:
+
+```bash
+S=$(openssl rand -hex 32)
+cp vps/.env.beispiel  vps/.env  && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" vps/.env
+cp home/.env.beispiel home/.env && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" home/.env
+unset S
+chmod 600 vps/.env home/.env
+```
+
+Auf zwei getrennten Rechnern: den Wert einmal erzeugen und auf sicherem Weg (z. B. SSH, Passwortmanager)
+auf die andere Seite übertragen – nicht per Chat oder unverschlüsselter Mail.
+
+### Prüfen, ob beide Seiten gleich sind
+
+Ohne das Geheimnis anzuzeigen – auf **beiden** Rechnern im jeweiligen Ordner ausführen; die Ausgaben müssen
+übereinstimmen:
+
+```bash
+grep '^TUNNEL_SECRET=' .env | sha256sum
+```
+
+Stimmen sie nicht, kommt kein Handshake zustande (im Log: „Warte auf Handshake mit dem Gegenüber …“).
+
+### Geheimnis wechseln
+
+Neues Geheimnis erzeugen, auf **beiden** Seiten eintragen und beide Container neu starten
+(`docker compose up -d --force-recreate`). Die Schlüssel ändern sich dadurch automatisch mit.
 
 ## Einstellungen
 
