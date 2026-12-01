@@ -37,11 +37,11 @@ auf dem VPS ist der UDP-Port (`CGN64_PORT`, Standard 55820) in der Firewall frei
    ```bash
    openssl rand -hex 32
    ```
-2. **VPS (Empfänger):** `vps/einstellungen.beispiel` nach `vps/.env` kopieren, `TUNNEL_SECRET` und `LAN_SUBNET` eintragen, starten:
+2. **VPS (Empfänger):** in `vps/.env` `TUNNEL_SECRET` und `LAN_SUBNET` eintragen, starten:
    ```bash
    cd vps && docker compose up -d && docker logs -f cgn64-vps
    ```
-3. **Homelab (Sender):** `home/einstellungen.beispiel` nach `home/.env` kopieren, dasselbe `TUNNEL_SECRET` und `VPS_ENDPOINT`
+3. **Homelab (Sender):** in `home/.env` dasselbe `TUNNEL_SECRET` und `VPS_ENDPOINT`
    (IP oder DNS-Name des VPS) eintragen, starten:
    ```bash
    cd home && docker compose up -d && docker logs -f cgn64-home
@@ -77,8 +77,7 @@ Einstellungsdateien mit demselben Geheimnis – ohne dass es auf dem Bildschirm 
 
 ```bash
 S=$(openssl rand -hex 32)
-cp vps/einstellungen.beispiel  vps/.env  && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" vps/.env
-cp home/einstellungen.beispiel home/.env && sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" home/.env
+sed -i "s|^TUNNEL_SECRET=.*|TUNNEL_SECRET=$S|" vps/.env home/.env
 unset S
 chmod 600 vps/.env home/.env
 ```
@@ -105,7 +104,7 @@ Neues Geheimnis erzeugen, auf **beiden** Seiten eintragen und beide Container ne
 ## Einstellungen
 
 **Alle Einstellungen stehen in der `.env`** der jeweiligen Seite – die `compose.yaml` muss nicht angepasst werden.
-Die Vorlagen `home/einstellungen.beispiel` und `vps/einstellungen.beispiel` enthalten jede Einstellung mit
+Die Dateien `home/.env` und `vps/.env` liegen bei und enthalten jede Einstellung mit
 Erklärung; nicht gesetzte Werte nehmen die Vorgabe aus der `compose.yaml`. Fest ist nur `ROLE`
 (welche Seite die Datei ist).
 
@@ -129,7 +128,9 @@ TCP-Port 22 und der Tunnel-Port selbst werden nie weitergeleitet.
 
 ## Sicherheit
 
-- Die `.env`-Dateien enthalten das Geheimnis – **nie veröffentlichen** (sind per `.gitignore` ausgeschlossen).
+- Die `.env`-Dateien liegen dem Repository bei und wird direkt ausgefüllt. Mit eingetragenen Werten enthalten sie Geheimnisse –
+  **nie committen oder pushen**. Tipp: `git update-index --skip-worktree home/.env vps/.env` – dann zeigt Git Änderungen an der
+  Datei nicht mehr an und nimmt sie nicht in Commits auf.
 - Wer `TUNNEL_SECRET` kennt, kann sich als Gegenstelle ausgeben. Lang und zufällig wählen.
 
 ## Lizenz

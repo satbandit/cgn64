@@ -22,7 +22,7 @@ services:
       timeout: 5s
       start_period: 90s
     environment:
-      # Alle Werte kommen aus der .env (Vorlage: einstellungen.beispiel); rechts steht jeweils die Vorgabe.
+      # Alle Werte kommen aus der .env (liegt bei, nur ausfüllen); rechts steht jeweils die Vorgabe.
       ROLE: "homelab"   # fest: diese Datei ist die Homelab-Seite (Sender)
       TUNNEL_SECRET: "${TUNNEL_SECRET:?TUNNEL_SECRET fehlt in .env}"
       VPS_ENDPOINT: "${VPS_ENDPOINT:?VPS_ENDPOINT fehlt in .env}"

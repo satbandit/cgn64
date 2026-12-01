@@ -23,7 +23,7 @@ services:
       timeout: 5s
       start_period: 90s
     environment:
-      # Alle Werte kommen aus der .env (Vorlage: einstellungen.beispiel); rechts steht jeweils die Vorgabe.
+      # Alle Werte kommen aus der .env (liegt bei, nur ausfüllen); rechts steht jeweils die Vorgabe.
       ROLE: "vps"   # fest: diese Datei ist die VPS-Seite (Empfänger)
       TUNNEL_SECRET: "${TUNNEL_SECRET:?TUNNEL_SECRET fehlt in .env}"
       CGN64_PORT: "${CGN64_PORT:-55820}"
